@@ -7,12 +7,14 @@ Two binaries share one Go engine:
 - `just-db serve` — web UI for EasyPanel / Docker
 - Wails desktop app — native window on Debian, Fedora, Arch, and macOS
 
-SQLite is not implemented in version 0.4.2.
+SQLite is not implemented in version 1.0.0.
 
-## Version 0.4.2
+## Version 1.0.0
 
-- Export can include table structure, table data, or both. **Choose tables** lists the database's tables with a Structure and a Data box for each one. The CLI has `-tables` and `-content` flags for one choice across the chosen tables.
-- MySQL exports work with MySQL 5.7 and MariaDB clients installed as `mysqldump`; flags are chosen from the client's version.
+- The workspace uses the full window width. On wide screens, Export shows its options side by side, Restore shows the target in two panes, and a side panel shows the latest result, recent dumps, and a live restore plan. Tools & settings uses two columns.
+- After a restore starts, the Restore form returns to **Choose a source** with the file and every option cleared.
+- Clicking anywhere in the file drop area opens the file picker.
+- The Docker image is based on Alpine with only the PostgreSQL 18 and MariaDB client tools, so it can export PostgreSQL 18 servers and is much smaller.
 
 Guides and current limitations: [documentation index](docs/README.md).
 
@@ -60,7 +62,7 @@ wails doctor
 make desktop
 ```
 
-The GUI executable is **`just-db-desktop`**; the macOS bundle is `desktop/build/bin/just-db.app`. For a universal Intel/Apple Silicon installer, install `create-dmg` and run `make dmg`. Version 0.4.2 produces `dist/just-db-0.4.2.dmg`. Details: [desktop builds and packaging](docs/desktop.md).
+The GUI executable is **`just-db-desktop`**; the macOS bundle is `desktop/build/bin/just-db.app`. For a universal Intel/Apple Silicon installer, install `create-dmg` and run `make dmg`. Version 1.0.0 produces `dist/just-db-1.0.0.dmg`. Details: [desktop builds and packaging](docs/desktop.md).
 
 To build the Linux x86-64 desktop executable and `.deb`/`.rpm` installers from
 macOS with Docker running:

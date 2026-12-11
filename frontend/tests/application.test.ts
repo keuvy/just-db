@@ -67,6 +67,9 @@ describe("rendered workflows", () => {
     click("#tab-restore");
     const input = document.querySelector<HTMLInputElement>("#restore-file")!;
     expect(input.accept).toContain(".gz,.zip");
+    const picker = vi.spyOn(input, "click");
+    click("#file-dropzone strong");
+    expect(picker).toHaveBeenCalledTimes(1);
     const file = new File(["compressed fixture"], name);
     Object.defineProperty(input, "files", { value: [file] });
     input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -230,6 +233,8 @@ describe("rendered workflows", () => {
     expect(client.importDump).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(app.operations.active).toBeNull());
     expect(client.importDump).toHaveBeenCalledWith("postgres", expect.objectContaining({ database: "target_db", host: "localhost" }), "sql", "source.sql", true, true, false);
+    expect(app.state).toMatchObject({ restoreStep: 1, source: null, sourceMode: "file", createDatabase: false, newDatabase: "", dropExisting: false, disableForeignKeys: false, review: null });
+    expect(document.querySelector("#source-file")?.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("does not silently restore after changing the reviewed profile", async () => {

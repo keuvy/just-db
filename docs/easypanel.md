@@ -22,7 +22,7 @@ For a local image without a registry push:
 docker build -t just-db .
 ```
 
-Docker builds the frontend with Node 24 and the CLI with Go 1.27. The final image contains the CLI, built frontend, PostgreSQL 17 clients, and MariaDB clients. It starts `just-db serve`; it does not start the PostgreSQL server from the base image.
+Docker builds the frontend with Node 24 and the CLI with Go 1.27. The final image contains the CLI, built frontend, PostgreSQL 18 clients, and MariaDB clients. It starts `just-db serve`; the image has no database server.
 
 ## Configure the service
 
@@ -84,7 +84,7 @@ Exports remain in the library after browser download. Browser restore uploads us
 
 ## Client tools and PostgreSQL versions
 
-The runtime base is currently `postgres:17-bookworm`, plus `mariadb-client`. The image's PostgreSQL 17 `pg_dump` cannot export a PostgreSQL 18 server. For a different server major, choose a compatible runtime tag/client installation and rebuild the image.
+The runtime base is `alpine:3.23` with only the client packages `postgresql18-client` and `mariadb-client`; no database server is installed. The image's PostgreSQL 18 `pg_dump` can export PostgreSQL 18 and older supported servers, but cannot export a newer server major. For a different server major, change the `postgresql18-client` package to the matching major and rebuild the image.
 
 For a backup that should restore to the same server major, use matching-major tools. Newer `pg_dump` can read supported older servers, but output from a newer client is not guaranteed to restore to an older major version. A connection test does not validate this. See [PostgreSQL compatibility](https://www.postgresql.org/docs/18/app-pgdump.html#APP-PGDUMP-NOTES) and the [version mismatch guide](troubleshooting.md#postgresql-server-version-mismatch).
 
@@ -98,6 +98,6 @@ docker compose up --build just-db
 
 The web app is exposed on host port `8080` and stores data in `justdb-data`. Compose forwards the variables defined in [`docker-compose.yml`](../docker-compose.yml), including values loaded by Compose from `.env`.
 
-The optional test profile starts PostgreSQL 18 and MySQL 8.4. The web image's PostgreSQL 17 clients are not compatible with exporting that PostgreSQL 18 test service. Use compatible host clients for the [roundtrip tests](testing.md#database-roundtrips), or adjust the web image before testing through the web UI.
+The optional test profile starts PostgreSQL 18 and MySQL 8.4. The web image's PostgreSQL 18 clients match that test service, so it can be tested through the web UI. The [roundtrip tests](testing.md#database-roundtrips) run on the host and use the host's clients.
 
 A PostgreSQL dump restores to PostgreSQL; a MySQL/MariaDB dump restores to that engine family. The app does not convert between engines.

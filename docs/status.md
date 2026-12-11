@@ -32,7 +32,7 @@ SQLite, cross-engine conversion, scheduled backups, persistent background jobs, 
 | [`server/`](../server/) | HTTP routes, authentication, IP access, environment defaults, export logs |
 | [`desktop/`](../desktop/) | Wails bindings, native dialogs, window setup, and packaging |
 | [`frontend/src/`](../frontend/src/) | Shared TypeScript interface and HTTP/Wails adapter |
-| [`Dockerfile`](../Dockerfile) | Node 24 frontend build, Go 1.27 server build, PostgreSQL 17 runtime tools |
+| [`Dockerfile`](../Dockerfile) | Node 24 frontend build, Go 1.27 server build, Alpine runtime with PostgreSQL 18 and MariaDB clients |
 | [`docker-compose.yml`](../docker-compose.yml) | Web app plus optional PostgreSQL 18/MySQL 8.4 test services |
 
 ## Engines and client selection

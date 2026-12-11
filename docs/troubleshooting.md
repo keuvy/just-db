@@ -67,7 +67,7 @@ Adjust the app path if it is installed elsewhere. Verify all three PostgreSQL to
 
 The current app chooses the first executable found for each tool independently. Automatic server detection, a client-version selector per connection, and installation of missing versions are not implemented. Replacing the app alone does not replace an older `pg_dump` on the host.
 
-For Docker, install the appropriate clients in the image or change the runtime PostgreSQL image tag and rebuild. The current image contains PostgreSQL 17 clients. See [container client versions](easypanel.md#client-tools-and-postgresql-versions).
+For Docker, install the appropriate clients in the image or change the runtime PostgreSQL image tag and rebuild. The current image contains PostgreSQL 18 clients. See [container client versions](easypanel.md#client-tools-and-postgresql-versions).
 
 ## Restore fails with version or SQL errors
 

@@ -55,7 +55,7 @@ docker compose --profile test up -d postgres mysql
 | PostgreSQL 18 | `127.0.0.1:55432` | `justdb` / `justdb` / `justdb` |
 | MySQL 8.4 | `127.0.0.1:33060` | `justdb` / `justdb` / `justdb`; root password is also `justdb` |
 
-Set the corresponding test host/port variables to use these services. The Compose web app uses PostgreSQL 17 clients by default, so it cannot export the PostgreSQL 18 test service without changing its client version. The Go roundtrip tests run on the host and use that host's clients.
+Set the corresponding test host/port variables to use these services. The Compose web app uses PostgreSQL 18 clients, matching the PostgreSQL 18 test service. The Go roundtrip tests run on the host and use that host's clients.
 
 ## Packaging checks
 

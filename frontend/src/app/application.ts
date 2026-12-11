@@ -7,7 +7,7 @@ import { ProfileEditor } from "../components/profile-editor";
 import { confirmDialog } from "../components/feedback";
 import { activityList, activitySummary, headerActions, heading, profilesView, shell } from "../components/shell";
 import { duration, notice, replaceRegion } from "../components/html";
-import { workspaceView } from "../views/workspace";
+import { restorePlan, workspaceView } from "../views/workspace";
 import { exportFooter, exportView, tableRows, tableSummary } from "../views/export";
 import { dumpsView, dumpRows, type DumpSort } from "../views/dumps";
 import { settingsView } from "../views/settings";
@@ -76,7 +76,7 @@ export class Application {
     const route = destination(location.hash);
     this.state.view = route.view;
     this.render();
-    if (route.view === "dumps") void this.state.loadDumps();
+    void this.state.loadDumps();
     await this.state.start();
     if (route.editor) this.openEditor();
   }
@@ -118,6 +118,11 @@ export class Application {
     if (rows && list) replaceRegion(list, tableRows(session));
     if (summary) replaceRegion(summary, tableSummary(session));
     if (footer) replaceRegion(footer, exportFooter(this.state, this.operations));
+  }
+
+  private renderRestorePlan(): void {
+    const plan = this.root.querySelector<HTMLElement>("#restore-plan");
+    if (plan) replaceRegion(plan, restorePlan(this.state));
   }
 
   private setNotice(view: View, value: Notice): void {
@@ -215,6 +220,7 @@ export class Application {
       if (this.state.mode === "export" && this.state.profile) replaceRegion(this.mount("export-content"), exportView(this.state, this.operations));
       const next = this.root.querySelector<HTMLButtonElement>("#restore-next-target");
       if (next) next.disabled = !input.value.trim() || !this.state.profile;
+      this.renderRestorePlan();
     }
     if (input.id === "table-filter" && this.state.session) { this.state.session.tableFilter = input.value; this.renderTableChoice(true); }
     if (input.id === "restore-confirm-name") { this.state.confirmation = input.value; this.updateRestoreButton(); }
@@ -222,6 +228,7 @@ export class Application {
       this.state.setNewDatabase(input.value);
       const next = this.root.querySelector<HTMLButtonElement>("#restore-next-target");
       if (next) next.disabled = !this.state.restoreDatabase || !this.state.profile;
+      this.renderRestorePlan();
     }
   };
 
@@ -241,9 +248,9 @@ export class Application {
       this.state.setSource(dump ? { name: dump.name, value: this.api.runtimeMode() === "desktop" ? dump.path : dump.name, library: true, size: dump.size } : null);
       this.renderPage();
     }
-    if (input.id === "drop-existing") { this.state.dropExisting = input.checked; this.state.invalidateReview(); }
+    if (input.id === "drop-existing") { this.state.dropExisting = input.checked; this.state.invalidateReview(); this.renderRestorePlan(); }
     if (input.name === "restore-target-mode") { this.state.setCreateDatabase(input.value === "new"); this.renderPage(); }
-    if (input.id === "disable-foreign-keys") { this.state.disableForeignKeys = input.checked; this.state.invalidateReview(); }
+    if (input.id === "disable-foreign-keys") { this.state.disableForeignKeys = input.checked; this.state.invalidateReview(); this.renderRestorePlan(); }
     if (input.id === "restore-ack") { this.state.acknowledged = input.checked; this.updateRestoreButton(); }
     if (input.id === "dump-sort") { this.dumpSort = input.value as DumpSort; replaceRegion(this.mount("dump-rows"), dumpRows(this.state, this.operations, this.dumpSearch, this.dumpSort, this.fileBusy)); }
   };
@@ -333,8 +340,7 @@ export class Application {
   private async restore(): Promise<void> {
     if (!this.state.canRestore() || !this.state.review || this.operations.active) return;
     const review = this.state.review;
-    this.state.invalidateReview();
-    this.state.restoreStep = 1;
+    this.state.resetRestore();
     await this.operations.restore(review);
   }
 

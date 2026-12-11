@@ -350,6 +350,17 @@ export class Workspace {
     this.restoreStep = 1;
   }
 
+  resetRestore(): void {
+    this.source = null;
+    this.sourceMode = "file";
+    this.createDatabase = false;
+    this.newDatabase = "";
+    this.dropExisting = false;
+    this.disableForeignKeys = false;
+    this.invalidateReview();
+    this.restoreStep = 1;
+  }
+
   invalidateReview(): void {
     this.review = null;
     this.acknowledged = false;
